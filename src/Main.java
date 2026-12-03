@@ -1,6 +1,8 @@
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Scanner;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
@@ -47,8 +49,10 @@ public class Main {
         jester.rollLuck();
     }
 
+
     public static void main(String[] args) throws IOException {
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
+        Scanner input = new Scanner(System.in);
 
         ArrayList<Combatant> party = new ArrayList<>();
         ArrayList<Specialist> coolPeople = new ArrayList<>();
@@ -67,7 +71,7 @@ public class Main {
         Jester jester = new Jester("Jester", 100, 100, 0, 1,
                 false, false, false, "jester");
 
-        // Add characters to the lists
+        // Initialize party
         party.add(mage);
         party.add(knight);
         party.add(rogue);
@@ -80,45 +84,88 @@ public class Main {
         coolPeople.add(healer);
         coolPeople.add(jester);
 
-        // === Testing sequence ===
-        Debugging.everyoneAttackEnemy(party, enemy);
-        Debugging.doTheThing(1);
-        Debugging.enemyAttackEveryone(party, enemy);
-        Debugging.doTheThing(1);
-        Debugging.everyoneLevelUp(party, enemy);
-        Debugging.doTheThing(1);
-        Debugging.killEveryone(party, enemy);
-        Debugging.rezEveryone(party, enemy);
-        Debugging.everyoneLevelUp(party, enemy);
-        Debugging.buffEveryone(party, enemy);
-        Debugging.everyoneAttackEnemy(party, enemy);
-        Debugging.doTheThing(1);
-        Debugging.enemyAttackEveryone(party, enemy);
-        Debugging.doTheThing(1);
-        Debugging.doTheThing(2);
-        Debugging.showEveryoneStats(party, enemy);
+        boolean running = true;
 
-        useAllSpecialAbilities(party, mage, knight, rogue, healer, jester, coolPeople, enemy);
-        Debugging.rezEveryone(party, enemy);
-        Debugging.doTheThing(2);
+        while (running) {
+            System.out.println("\n===== RPG BATTLE ROSTER =====");
+            System.out.println("1. Everyone attacks enemy");
+            System.out.println("2. Enemy attacks everyone");
+            System.out.println("3. Level up everyone");
+            System.out.println("4. Kill everyone");
+            System.out.println("5. Revive everyone");
+            System.out.println("6. Buff everyone");
+            System.out.println("7. Use all special abilities");
+            System.out.println("8. Show everyone stats");
+            System.out.println("9. Save party to JSON");
+            System.out.println("10. Exit");
+            System.out.print("\nChoose an option: ");
 
-        useAllSpecialAbilities(party, mage, knight, rogue, healer, jester, coolPeople, enemy);
-        Debugging.rezEveryone(party, enemy);
-        Debugging.doTheThing(2);
+            if (!input.hasNextInt()) {
+                System.out.println("Invalid input. Enter a number.");
+                input.nextLine();
+                continue;
+            }
 
-        useAllSpecialAbilities(party, mage, knight, rogue, healer, jester, coolPeople, enemy);
-        Debugging.rezEveryone(party, enemy);
-        Debugging.doTheThing(2);
+            int choice = input.nextInt();
 
-        System.out.println(System.getProperty("user.dir"));
-        Debugging.everyoneLevelUp(party, enemy);
+            switch (choice) {
+                case 1:
+                    Debugging.everyoneAttackEnemy(party, enemy);
+                    break;
 
-        // === Save final state as JSON (no CSV) ===
-        String partyJson = gson.toJson(party);
-        try (FileWriter jsonWriter = new FileWriter("party.json")) {
-            jsonWriter.write(partyJson);
+                case 2:
+                    Debugging.enemyAttackEveryone(party, enemy);
+                    break;
+
+                case 3:
+                    Debugging.everyoneLevelUp(party, enemy);
+                    break;
+
+                case 4:
+                    Debugging.killEveryone(party, enemy);
+                    break;
+
+                case 5:
+                    Debugging.rezEveryone(party, enemy);
+                    break;
+
+                case 6:
+                    Debugging.buffEveryone(party, enemy);
+                    break;
+
+                case 7:
+                    useAllSpecialAbilities(party, mage, knight,
+                            rogue, healer, jester, coolPeople, enemy);
+                    break;
+
+                case 8:
+                    Debugging.showEveryoneStats(party, enemy);
+                    break;
+
+                case 9:
+                    String partyJson = gson.toJson(party);
+
+                    try (FileWriter jsonWriter = new FileWriter("party.json")) {
+                        jsonWriter.write(partyJson);
+                    }
+
+                    System.out.println("Party saved to party.json");
+                    break;
+
+                case 10:
+                    running = false;
+                    System.out.println("Exiting RPG Battle Roster...");
+                    break;
+
+                default:
+                    System.out.println("Invalid option. Choose 1-10.");
+            }
+
+            if (running) {
+                Debugging.doTheThing(1);
+            }
         }
 
-        System.out.println("Party saved to party.json");
+        input.close();
     }
 }
